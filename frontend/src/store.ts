@@ -142,4 +142,4 @@ export function nameOf(d: Detail, id: string): string {
   const l = letter(d, id)
   return l ? `Account ${l}` : `Account ${tail(id)}`
 }
-export const caseName = (cases: Summary[], id: string) => (id.startsWith('IMP') ? 'My data ' + id.slice(4) : 'Case ' + (cases.findIndex(c => c.id === id) + 1))
+export const caseName = (cases: Summary[], id: string) => (id.startsWith('IMP') ? 'My data ' + id.split('-')[1] : 'Case ' + (cases.findIndex(c => c.id === id) + 1))

@@ -98,9 +98,9 @@ export default function App() {
           {([['desk', 'Demo'], ['evidence', 'Does it work?'], ['log', 'History']] as const).map(([k, n]) => <button key={k} aria-current={view === k ? 'page' : undefined} onClick={() => go(k)}>{n}</button>)}
         </nav>
         <div className="tools">
-          {view === 'desk' && detail && !intro && <>
-            <label htmlFor="case" className="sr">Choose a case</label>
-            <select id="case" value={detail.id} onChange={e => void open(e.target.value)}>{cases.map(c => <option key={c.id} value={c.id}>{caseName(cases, c.id)}: {rs(c.loss)}</option>)}</select>
+          {view === 'desk' && detail && <>
+            {!intro && <><label htmlFor="case" className="sr">Choose a case</label>
+            <select id="case" value={detail.id} onChange={e => void open(e.target.value)}>{cases.map(c => <option key={c.id} value={c.id}>{caseName(cases, c.id)}: {rs(c.loss)}</option>)}</select></>}
             <button className="quiet" onClick={() => setDialog('import')}><Icon n="upload" s={18} />Use my data</button>
           </>}
           <button className="quiet" onClick={() => setDialog('help')}><Icon n="help" s={18} />Help</button>
@@ -115,7 +115,10 @@ export default function App() {
             <section className="hero">
               <h1>Someone was tricked into sending {rs(detail.loss)}</h1>
               <p>Scammers pass stolen money from account to account until it becomes cash. Watch where it goes, then stop it.</p>
-              <button className="big" onClick={start}>Start the demo</button>
+              {cases.length > 1 && <div className="pick" role="group" aria-label="Choose a case">
+                {cases.map(c => <button key={c.id} className="quiet" aria-pressed={c.id === detail.id} onClick={() => void open(c.id, true)}><b>{caseName(cases, c.id)}</b><span>{rs(c.loss)}</span></button>)}
+              </div>}
+              <button className="big" onClick={start}>Start {caseName(cases, detail.id)}</button>
               <ol className="plan3">{([['eye', 'moving', 'Watch', 'the stolen money move'], ['lock', 'held', 'Lock', 'the right accounts'], ['flag', 'done3', 'See', 'how much you saved']] as [IconName, string, string, string][]).map(([ic, c, a, b]) => <li key={a}><i className={c}><Icon n={ic} /></i><span><b>{a}</b> {b}</span></li>)}</ol>
             </section>
           )}

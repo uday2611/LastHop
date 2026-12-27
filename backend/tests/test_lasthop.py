@@ -87,6 +87,27 @@ def test_audit_detects_tampering(tmp_path):
     assert not a.entries()["intact"]
 
 
+def test_public_visitors_are_kept_apart(client, monkeypatch):
+    from pathlib import Path
+
+    from lasthop import api
+    monkeypatch.setattr(api, "PUBLIC", True)
+    samples = Path(__file__).resolve().parents[2] / "samples"
+    a, b = TestClient(api.app), TestClient(api.app)  # no "with": the app is already running
+    up = a.post("/api/cases/import", data={"reported": (samples / "reported.txt").read_text().strip()},
+                files={"file": ("t.csv", (samples / "transactions.csv").read_bytes())})
+    assert up.status_code == 200, up.text
+    cid = up.json()["id"]
+    assert cid in [c["id"] for c in a.get("/api/cases").json()]
+    assert cid not in [c["id"] for c in b.get("/api/cases").json()]
+    assert b.get(f"/api/cases/{cid}").status_code == 404
+    r = a.post(f"/api/cases/{cid}/commit", json={"t": 10, "accounts": [up.json()["victim"]], "officer": "Asha"})
+    assert r.status_code == 200 and "visitor" not in r.json()["entry"]
+    seen = a.get("/api/audit").json()
+    assert seen["intact"] and [e["officer"] for e in seen["entries"]] == ["Asha"] and "visitor" not in seen["entries"][0]
+    assert b.get("/api/audit").json()["entries"] == []
+
+
 def test_import_errors_are_readable(client):
     r = client.post("/api/cases/import", data={"reported": "1"}, files={"file": ("a.csv", "id,time\n1,2")})
     assert r.status_code == 422 and "Missing columns" in r.json()["detail"]

@@ -54,6 +54,14 @@ uvicorn lasthop.api:app --port 8000
 
 To try your own data, choose **Use my data** and pick a CSV with `id, time, from, to, amount`. Name cash and crypto destinations starting with `ATM` or `EXCH`. `samples/transactions.csv` works with the payment ID in `samples/reported.txt`.
 
+## Put it online
+
+The `Dockerfile` serves the interface and the API from one container, and `render.yaml` describes it for [Render](https://render.com). Push the repository to GitHub, then in Render choose **New > Blueprint** and pick it.
+
+The container sets `LASTHOP_PUBLIC=1`. Each visitor then sees only their own uploads and history, and uploads are limited to 5 MB. Uploads are kept in memory and history in a temporary file, so both are lost on a restart. Visitors are not signed in: do not upload real customer data.
+
+`public-demo/` is a separate static version with saved answers and no server. Uploads and changing the recommended holds are turned off there.
+
 ## How it works
 
 | File | Role |

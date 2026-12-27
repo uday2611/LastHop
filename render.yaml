@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: lasthop
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
