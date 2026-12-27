@@ -93,7 +93,7 @@ export default function App() {
   return (
     <div className={'app ' + view + (intro ? ' intro' : '')}>
       <header>
-        <strong className="brand"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 1.5l9 3.5v6.5c0 5.5-3.800 9.300-9 11-5.200-1.700-9-5.5-9-11V5z" fill="#4fa3f7" /><path d="M12 6.5c2.600 3.5 4 5 4 7a4 4 0 0 1-8 0c0-2 1.400-3.5 4-7z" fill="#fff" /></svg>LastHop</strong>
+        <strong className="brand"><img src="/lasthop.svg" width="24" height="24" alt="" />LastHop</strong>
         <nav aria-label="Pages">
           {([['desk', 'Demo'], ['evidence', 'Does it work?'], ['log', 'History']] as const).map(([k, n]) => <button key={k} aria-current={view === k ? 'page' : undefined} onClick={() => go(k)}>{n}</button>)}
         </nav>
