@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -179,4 +180,8 @@ def metrics():
 
 dist = ROOT.parent / "frontend" / "dist"
 if dist.exists():
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon():
+        return FileResponse(dist / "lasthop.svg", media_type="image/svg+xml")
+
     app.mount("/", StaticFiles(directory=dist, html=True), name="ui")
